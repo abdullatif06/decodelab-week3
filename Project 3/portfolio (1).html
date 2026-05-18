@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Portfolio | DecodeLabs Project 3</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=DM+Mono&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* =============================================
+       CSS VARIABLES — makes dark mode easy to swap
+    ============================================= */
+    :root {
+      --bg:        #f5f2eb;
+      --surface:   #ede9df;
+      --border:    #d8d2c4;
+      --text:      #1c1a17;
+      --text-mute: #7a7468;
+      --accent:    #2f6b4f;
+      --accent-2:  #c95f2e;
+      --tag-bg:    #dff0e8;
+      --tag-text:  #1e4d38;
+      --card:      #ffffff;
+      --shadow:    rgba(0,0,0,0.08);
+      --toggle-bg: #ccc;
+    }
+
+    /* Dark mode colours — toggled via .dark-mode on <body> */
+    body.dark-mode {
+      --bg:        #131210;
+      --surface:   #1c1a17;
+      --border:    #2e2b25;
+      --text:      #f0ece2;
+      --text-mute: #7a7468;
+      --accent:    #4a9e74;
+      --accent-2:  #e07848;
+      --tag-bg:    #1e3329;
+      --tag-text:  #7dd4a8;
+      --card:      #1c1a17;
+      --shadow:    rgba(0,0,0,0.4);
+      --toggle-bg: #4a9e74;
+    }
+
+    /* =============================================
+       BASE RESET & TYPOGRAPHY
+    ============================================= */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      transition: background-color 0.4s ease, color 0.4s ease;
+      min-height: 100vh;
+    }
+
+    h1, h2, h3 {
+      font-family: 'DM Serif Display', serif;
+      font-weight: 400;
+    }
+
+    code, .mono {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.8rem;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* =============================================
+       LAYOUT
+    ============================================= */
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* =============================================
+       NAVBAR
+    ============================================= */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background-color: var(--bg);
+      border-bottom: 1px solid var(--border);
+      transition: background-color 0.4s ease, border-color 0.4s ease;
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 24px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .nav-logo {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.1rem;
+      color: var(--text);
+    }
+
+    .nav-logo span { color: var(--accent); }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-mute);
+      letter-spacing: 0.03em;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--accent); text-decoration: none; }
+
+    /* =============================================
+       DARK MODE TOGGLE — Feature #1
+       INPUT  → user clicks the toggle
+       PROCESS → JS reads isDark state, flips it
+       OUTPUT  → .dark-mode class added/removed on body
+    ============================================= */
+    .toggle-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toggle-label {
+      font-size: 0.8rem;
+      color: var(--text-mute);
+    }
+
+    /* The actual toggle switch */
+    .toggle {
+      position: relative;
+      width: 42px;
+      height: 24px;
+      cursor: pointer;
+    }
+
+    .toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+
+    .toggle-slider {
+      position: absolute;
+      inset: 0;
+      background-color: var(--toggle-bg);
+      border-radius: 999px;
+      transition: background-color 0.3s ease;
+    }
+
+    .toggle-slider::before {
+      content: '';
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      top: 3px;
+      background: white;
+      border-radius: 50%;
+      transition: transform 0.3s ease;
+    }
+
+    .toggle input:checked + .toggle-slider::before {
+      transform: translateX(18px);
+    }
+
+    /* =============================================
+       HERO SECTION
+    ============================================= */
+    .hero {
+      padding: 80px 0 60px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--tag-bg);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.2rem, 5vw, 3.2rem);
+      line-height: 1.15;
+      color: var(--text);
+      margin-bottom: 16px;
+    }
+
+    .hero h1 em {
+      color: var(--accent);
+      font-style: italic;
+    }
+
+    .hero p {
+      font-size: 1rem;
+      color: var(--text-mute);
+      max-width: 480px;
+      line-height: 1.7;
+      margin-bottom: 32px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* =============================================
+       BUTTONS
+    ============================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 22px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      letter-spacing: 0.02em;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.85;
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    /* =============================================
+       SECTIONS
+    ============================================= */
+    section {
+      padding: 56px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent-2);
+      margin-bottom: 8px;
+    }
+
+    .section-title {
+      font-size: 1.9rem;
+      margin-bottom: 32px;
+      color: var(--text);
+    }
+
+    /* =============================================
+       ABOUT CARDS
+    ============================================= */
+    .about-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-top: 24px;
+    }
+
+    .about-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 8px var(--shadow);
+      transition: background-color 0.4s ease, border-color 0.4s ease, transform 0.2s;
+    }
+
+    .about-card:hover { transform: translateY(-2px); }
+
+    .about-card .icon {
+      font-size: 1.5rem;
+      margin-bottom: 10px;
+    }
+
+    .about-card h3 {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+
+    .about-card p {
+      font-size: 0.8rem;
+      color: var(--text-mute);
+      line-height: 1.5;
+    }
+
+    /* =============================================
+       SKILLS SECTION — Feature #2
+       INPUT  → user types a skill + clicks Add
+       PROCESS → JS reads input value, creates a DOM node
+       OUTPUT  → new skill tag appears in the list
+       (Remove works the same in reverse)
+    ============================================= */
+    .skills-input-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .skills-input {
+      flex: 1;
+      min-width: 180px;
+      padding: 10px 16px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.88rem;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      background: var(--card);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, background-color 0.4s ease;
+    }
+
+    .skills-input:focus { border-color: var(--accent); }
+    .skills-input::placeholder { color: var(--text-mute); }
+
+    /* Empty state message */
+    .skills-empty {
+      font-size: 0.85rem;
+      color: var(--text-mute);
+      font-style: italic;
+      padding: 8px 0;
+      display: none; /* shown via JS when list is empty */
+    }
+
+    .skills-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      min-height: 44px;
+    }
+
+    /* Each skill tag */
+    .skill-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--tag-bg);
+      color: var(--tag-text);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      border: 1px solid transparent;
+      animation: pop-in 0.25s ease;
+      transition: background-color 0.4s ease;
+    }
+
+    /* Remove button inside each tag */
+    .skill-tag .remove-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--tag-text);
+      font-size: 1rem;
+      line-height: 1;
+      padding: 0;
+      opacity: 0.6;
+      transition: opacity 0.2s;
+    }
+
+    .skill-tag .remove-btn:hover { opacity: 1; }
+
+    /* Pop-in animation for new tags */
+    @keyframes pop-in {
+      from { transform: scale(0.7); opacity: 0; }
+      to   { transform: scale(1);   opacity: 1; }
+    }
+
+    /* =============================================
+       COUNTER SECTION — Feature #3
+       INPUT  → user clicks Like / Reset
+       PROCESS → JS increments/resets the count variable
+       OUTPUT  → counter display updates via textContent
+    ============================================= */
+    .counter-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 40px;
+      text-align: center;
+      box-shadow: 0 2px 12px var(--shadow);
+      transition: background-color 0.4s ease, border-color 0.4s ease;
+    }
+
+    .counter-label {
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-mute);
+      margin-bottom: 12px;
+    }
+
+    /* The big number display */
+    .counter-display {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(4rem, 10vw, 6rem);
+      color: var(--accent);
+      line-height: 1;
+      margin-bottom: 8px;
+      transition: transform 0.15s ease;
+    }
+
+    /* Quick bump animation on click */
+    .counter-display.bump {
+      transform: scale(1.15);
+    }
+
+    .counter-sub {
+      font-size: 0.82rem;
+      color: var(--text-mute);
+      margin-bottom: 32px;
+    }
+
+    .counter-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-like {
+      background: var(--accent-2);
+      border-color: var(--accent-2);
+      color: white;
+      font-size: 1rem;
+    }
+
+    .btn-like:hover { opacity: 0.85; transform: translateY(-1px) scale(1.03); }
+
+    /* =============================================
+       PROJECTS SECTION (static, for completeness)
+    ============================================= */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .project-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 2px 8px var(--shadow);
+      transition: background-color 0.4s ease, border-color 0.4s ease, transform 0.2s;
+    }
+
+    .project-card:hover { transform: translateY(-3px); }
+
+    .project-card .proj-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      background: var(--tag-bg);
+      padding: 2px 10px;
+      border-radius: 999px;
+      display: inline-block;
+      margin-bottom: 12px;
+    }
+
+    .project-card h3 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.1rem;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .project-card p {
+      font-size: 0.82rem;
+      color: var(--text-mute);
+      line-height: 1.55;
+    }
+
+    /* =============================================
+       FOOTER
+    ============================================= */
+    footer {
+      padding: 32px 0;
+      text-align: center;
+    }
+
+    footer p {
+      font-size: 0.8rem;
+      color: var(--text-mute);
+    }
+
+    footer span { color: var(--accent-2); }
+
+    /* =============================================
+       SCROLL REVEAL — subtle fade-in effect
+    ============================================= */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* =============================================
+       RESPONSIVE
+    ============================================= */
+    @media (max-width: 540px) {
+      .nav-links { display: none; }
+      .hero { padding: 48px 0 40px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =============================================
+       NAVBAR
+  ============================================= -->
+  <nav>
+    <div class="nav-inner">
+      <div class="nav-logo">dev<span>.</span>portfolio</div>
+
+      <ul class="nav-links">
+        <li><a href="#about">About</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#counter">Likes</a></li>
+      </ul>
+
+      <!-- DARK MODE TOGGLE -->
+      <div class="toggle-wrap">
+        <span class="toggle-label" id="toggle-label">Light</span>
+        <label class="toggle" aria-label="Toggle dark mode">
+          <!-- js-dark-toggle = JS hook (never used for styling) -->
+          <input type="checkbox" id="js-dark-toggle" />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+  </nav>
+
+
+  <!-- =============================================
+       HERO
+  ============================================= -->
+  <div class="container">
+    <section class="hero reveal">
+      <div class="hero-tag">Frontend Developer · Intern</div>
+      <h1>Hi, I'm <em>Alex.</em><br/>I build for the web.</h1>
+      <p>
+        Junior frontend developer in training at DecodeLabs.
+        I turn designs into living, breathing interfaces using
+        HTML, CSS, and vanilla JavaScript.
+      </p>
+      <div class="hero-actions">
+        <a href="#projects" class="btn btn-primary">View Projects →</a>
+        <a href="#skills"   class="btn btn-outline">My Skills</a>
+      </div>
+    </section>
+
+
+    <!-- =============================================
+         ABOUT
+    ============================================= -->
+    <section id="about" class="reveal">
+      <div class="section-label">Who am I</div>
+      <h2 class="section-title">A little about me</h2>
+      <div class="about-grid">
+        <div class="about-card">
+          <div class="icon">🎓</div>
+          <h3>Learning</h3>
+          <p>Currently in my industrial training at DecodeLabs, Batch 2026.</p>
+        </div>
+        <div class="about-card">
+          <div class="icon">💻</div>
+          <h3>Building</h3>
+          <p>Focused on mastering the DOM, events, and clean JavaScript patterns.</p>
+        </div>
+        <div class="about-card">
+          <div class="icon">🚀</div>
+          <h3>Goal</h3>
+          <p>Become a professional frontend developer with a real portfolio.</p>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- =============================================
+         SKILLS — Dynamic add / remove
+    ============================================= -->
+    <section id="skills" class="reveal">
+      <div class="section-label">What I know</div>
+      <h2 class="section-title">My Skills</h2>
+      <p style="color:var(--text-mute);font-size:0.88rem;margin-bottom:20px;">
+        Add or remove skills below — they update live on the page!
+      </p>
+
+      <!-- Input row -->
+      <div class="skills-input-row">
+        <input
+          type="text"
+          class="skills-input"
+          id="js-skill-input"
+          placeholder="e.g. JavaScript, CSS Grid, Git…"
+          maxlength="30"
+        />
+        <button class="btn btn-primary" id="js-add-skill">+ Add Skill</button>
+      </div>
+
+      <!-- Tag list (dynamically filled by JS) -->
+      <div class="skills-list" id="js-skills-list"></div>
+      <p class="skills-empty" id="js-skills-empty">No skills added yet. Type one above!</p>
+    </section>
+
+
+    <!-- =============================================
+         PROJECTS — static showcase
+    ============================================= -->
+    <section id="projects" class="reveal">
+      <div class="section-label">What I've built</div>
+      <h2 class="section-title">Projects</h2>
+      <div class="projects-grid">
+        <div class="project-card">
+          <span class="proj-tag">HTML · CSS</span>
+          <h3>Project 1</h3>
+          <p>A responsive static webpage built with semantic HTML5 and Flexbox layout.</p>
+        </div>
+        <div class="project-card">
+          <span class="proj-tag">CSS</span>
+          <h3>Project 2</h3>
+          <p>A styled component library using CSS custom properties and Grid.</p>
+        </div>
+        <div class="project-card">
+          <span class="proj-tag">JavaScript · DOM</span>
+          <h3>Project 3 ← You are here</h3>
+          <p>Interactive web elements: dark mode, dynamic skills list, and a like counter.</p>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- =============================================
+         COUNTER — Like button
+    ============================================= -->
+    <section id="counter" class="reveal">
+      <div class="section-label">Interact with it</div>
+      <h2 class="section-title">Portfolio Likes</h2>
+
+      <div class="counter-card">
+        <p class="counter-label">Total Likes</p>
+
+        <!-- OUTPUT: this number updates via JS -->
+        <div class="counter-display" id="js-counter-display">0</div>
+        <p class="counter-sub">Click the button below to support this portfolio!</p>
+
+        <div class="counter-buttons">
+          <!-- INPUT: user click triggers the JS function -->
+          <button class="btn btn-like" id="js-like-btn">❤️ Like this Portfolio</button>
+          <button class="btn btn-outline" id="js-reset-btn">Reset</button>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- FOOTER -->
+    <footer>
+      <p>Built with <span>♥</span> during DecodeLabs Industrial Training · Batch 2026</p>
+    </footer>
+  </div><!-- /container -->
+
+
+  <!-- =============================================
+       JAVASCRIPT
+       Following the IPO loop taught in the PDF:
+         INPUT   = event (click, keypress, etc.)
+         PROCESS = function reads/updates state
+         OUTPUT  = DOM mutation (.textContent, classList, createElement)
+  ============================================= -->
+  <script>
+
+    /* ==========================================
+       FEATURE 1 — DARK MODE TOGGLE
+       State: isDark (boolean)
+    ========================================== */
+
+    // Grab the DOM nodes we need (using const — immutable references)
+    const darkToggle = document.getElementById('js-dark-toggle');
+    const toggleLabel = document.getElementById('toggle-label');
+
+    // INPUT: listen for the change event on the checkbox
+    darkToggle.addEventListener('change', toggleDarkMode);
+
+    // PROCESS + OUTPUT
+    function toggleDarkMode() {
+      // Toggle the .dark-mode class on <body>
+      // classList.toggle() adds the class if absent, removes it if present
+      document.body.classList.toggle('dark-mode');
+
+      // Update the label text to reflect current state
+      const isNowDark = document.body.classList.contains('dark-mode');
+      toggleLabel.textContent = isNowDark ? 'Dark' : 'Light';
+    }
+
+
+    /* ==========================================
+       FEATURE 2 — DYNAMIC SKILLS LIST
+       State: the skill tags currently in the DOM
+    ========================================== */
+
+    const skillInput  = document.getElementById('js-skill-input');
+    const addSkillBtn = document.getElementById('js-add-skill');
+    const skillsList  = document.getElementById('js-skills-list');
+    const skillsEmpty = document.getElementById('js-skills-empty');
+
+    // Default skills shown on page load
+    const defaultSkills = ['HTML5', 'CSS3', 'JavaScript', 'Git'];
+    defaultSkills.forEach(skill => addSkillTag(skill));
+
+    // INPUT: button click
+    addSkillBtn.addEventListener('click', handleAddSkill);
+
+    // INPUT: pressing Enter inside the text field also adds the skill
+    skillInput.addEventListener('keydown', function(event) {
+      if (event.key === 'Enter') handleAddSkill();
+    });
+
+    // PROCESS
+    function handleAddSkill() {
+      // Read the value and clean it up
+      const value = skillInput.value.trim();
+
+      // Guard: do nothing if the input is empty
+      if (value === '') {
+        skillInput.focus();
+        return;
+      }
+
+      // Guard: avoid duplicate skills (case-insensitive check)
+      const existing = [...skillsList.querySelectorAll('.skill-tag')];
+      const isDuplicate = existing.some(
+        tag => tag.dataset.skill.toLowerCase() === value.toLowerCase()
+      );
+
+      if (isDuplicate) {
+        skillInput.style.borderColor = 'var(--accent-2)';
+        setTimeout(() => skillInput.style.borderColor = '', 800);
+        return;
+      }
+
+      // OUTPUT: create and append the new skill tag
+      addSkillTag(value);
+
+      // Clear the input and focus it again for quick entry
+      skillInput.value = '';
+      skillInput.focus();
+
+      updateEmptyState();
+    }
+
+    // OUTPUT helper — builds and appends a skill tag node
+    function addSkillTag(skillText) {
+      // document.createElement creates a new DOM node
+      const tag = document.createElement('span');
+      tag.classList.add('skill-tag');
+      tag.dataset.skill = skillText;   // store original text for duplicate check
+
+      // The skill name
+      const label = document.createElement('span');
+      label.textContent = skillText;
+
+      // The remove button
+      const removeBtn = document.createElement('button');
+      removeBtn.classList.add('remove-btn');
+      removeBtn.textContent = '×';
+      removeBtn.setAttribute('aria-label', `Remove ${skillText}`);
+
+      // INPUT for remove: clicking × removes this tag
+      removeBtn.addEventListener('click', function() {
+        // Fade out then remove from DOM
+        tag.style.transition = 'opacity 0.2s, transform 0.2s';
+        tag.style.opacity    = '0';
+        tag.style.transform  = 'scale(0.7)';
+        setTimeout(() => {
+          tag.remove();
+          updateEmptyState();
+        }, 200);
+      });
+
+      tag.appendChild(label);
+      tag.appendChild(removeBtn);
+      skillsList.appendChild(tag);
+
+      updateEmptyState();
+    }
+
+    // Shows/hides the "no skills" message
+    function updateEmptyState() {
+      const hasTags = skillsList.querySelectorAll('.skill-tag').length > 0;
+      skillsEmpty.style.display = hasTags ? 'none' : 'block';
+    }
+
+
+    /* ==========================================
+       FEATURE 3 — LIKE COUNTER
+       State: likeCount (number, starts at 0)
+    ========================================== */
+
+    const likeBtn       = document.getElementById('js-like-btn');
+    const resetBtn      = document.getElementById('js-reset-btn');
+    const counterDisplay = document.getElementById('js-counter-display');
+
+    // State variable — use let because it must change
+    let likeCount = 0;
+
+    // INPUT: like button click
+    likeBtn.addEventListener('click', handleLike);
+
+    // INPUT: reset button click
+    resetBtn.addEventListener('click', handleReset);
+
+    // PROCESS + OUTPUT for like
+    function handleLike() {
+      likeCount++;                                    // update state
+      counterDisplay.textContent = likeCount;        // update DOM
+
+      // Trigger the bump animation — classList trick!
+      counterDisplay.classList.add('bump');
+      setTimeout(() => counterDisplay.classList.remove('bump'), 150);
+    }
+
+    // PROCESS + OUTPUT for reset
+    function handleReset() {
+      likeCount = 0;                                 // reset state
+      counterDisplay.textContent = likeCount;        // update DOM
+    }
+
+
+    /* ==========================================
+       BONUS — SCROLL REVEAL
+       Watches sections as they scroll into view
+       and adds the .visible class to fade them in
+    ========================================== */
+    const revealEls = document.querySelectorAll('.reveal');
+
+    // IntersectionObserver fires when element enters the viewport
+    const observer = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target); // only animate once
+        }
+      });
+    }, { threshold: 0.12 });
+
+    revealEls.forEach(function(el) { observer.observe(el); });
+
+  </script>
+</body>
+</html>
